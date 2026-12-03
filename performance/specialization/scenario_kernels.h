@@ -34,6 +34,7 @@ inline constexpr Profile profiles[] = {
     {"consumer-notional", Operation::Consumer,  Stream::Adds,        1},
     {"fanout-one",        Operation::Fanout,    Stream::Adds,        1},
     {"fanout-three",      Operation::Fanout,    Stream::Adds,        7},
+    {"auction-watch-one",  Operation::Watch,       Stream::Imbalances,    1},
     {"cross-five-min",    Operation::CrossBar,  Stream::Crosses,     300000000000ULL},
 };
 
