@@ -37,6 +37,7 @@ inline constexpr Profile profiles[] = {
     {"auction-watch-one",  Operation::Watch,       Stream::Imbalances,    1},
     {"auction-watch-eight",Operation::Watch,       Stream::Imbalances,    8},
     {"mpid-one",           Operation::Participant, Stream::Participants,  1},
+    {"mpid-eight",         Operation::Participant, Stream::Participants,  8},
     {"cross-five-min",    Operation::CrossBar,  Stream::Crosses,     300000000000ULL},
 };
 
