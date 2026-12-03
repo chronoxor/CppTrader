@@ -19,6 +19,7 @@ inline constexpr Profile profiles[] = {
     {"watch-one",         Operation::Watch,     Stream::Adds,        1},
     {"watch-eight",       Operation::Watch,     Stream::Adds,        8},
     {"price-native",      Operation::Price,     Stream::Adds,        1},
+    {"price-cents",       Operation::Price,     Stream::Adds,      100},
     {"consumer-price",    Operation::Consumer,  Stream::Adds,        0},
     {"consumer-notional", Operation::Consumer,  Stream::Adds,        1},
 };
