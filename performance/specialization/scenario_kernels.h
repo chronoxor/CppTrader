@@ -1,5 +1,6 @@
 #pragma once
 
+#include "scenarios/changes.h"
 #include "scenarios/consumer.h"
 #include "scenarios/conversion.h"
 #include "scenarios/filters.h"
@@ -27,6 +28,7 @@ inline constexpr Profile profiles[] = {
     {"shard-seven",       Operation::Shard,     Stream::Imbalances,  7},
     {"opening-only",      Operation::CrossType, Stream::Imbalances, 'O'},
     {"closing-only",      Operation::CrossType, Stream::Imbalances, 'C'},
+    {"change-price",      Operation::Changes,   Stream::Imbalances,  1},
     {"consumer-price",    Operation::Consumer,  Stream::Adds,        0},
     {"consumer-notional", Operation::Consumer,  Stream::Adds,        1},
     {"fanout-one",        Operation::Fanout,    Stream::Adds,        1},
