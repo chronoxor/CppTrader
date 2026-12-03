@@ -345,30 +345,10 @@ inline size_t ITCHHandler::ReadString(const void* buffer, char (&str)[N])
 
 inline size_t ITCHHandler::ReadTimestamp(const void* buffer, uint64_t& value)
 {
-    if (CppCommon::Endian::IsBigEndian())
-    {
-        ((uint8_t*)&value)[0] = 0;
-        ((uint8_t*)&value)[1] = 0;
-        ((uint8_t*)&value)[2] = 0;
-        ((uint8_t*)&value)[3] = 0;
-        ((uint8_t*)&value)[4] = 0;
-        ((uint8_t*)&value)[5] = ((const uint8_t*)buffer)[0];
-        ((uint8_t*)&value)[6] = ((const uint8_t*)buffer)[1];
-        ((uint8_t*)&value)[7] = ((const uint8_t*)buffer)[2];
-    }
-    else
-    {
-        ((uint8_t*)&value)[0] = ((const uint8_t*)buffer)[2];
-        ((uint8_t*)&value)[1] = ((const uint8_t*)buffer)[1];
-        ((uint8_t*)&value)[2] = ((const uint8_t*)buffer)[0];
-        ((uint8_t*)&value)[3] = 0;
-        ((uint8_t*)&value)[4] = 0;
-        ((uint8_t*)&value)[5] = 0;
-        ((uint8_t*)&value)[6] = 0;
-        ((uint8_t*)&value)[7] = 0;
-
-    }
-
+    const auto* bytes = static_cast<const uint8_t*>(buffer);
+    value = 0;
+    for (size_t i = 0; i < 6; ++i)
+        value = (value << 8) | bytes[i];
     return 6;
 }
 

@@ -21,6 +21,7 @@ inline constexpr Profile profiles[] = {
     {"price-native",      Operation::Price,     Stream::Adds,        1},
     {"price-cents",       Operation::Price,     Stream::Adds,      100},
     {"cross-round-lots",  Operation::Lots,      Stream::Crosses,   100},
+    {"auction-ms",        Operation::Bucket,    Stream::Imbalances, 1000000},
     {"consumer-price",    Operation::Consumer,  Stream::Adds,        0},
     {"consumer-notional", Operation::Consumer,  Stream::Adds,        1},
 };
