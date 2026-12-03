@@ -25,6 +25,7 @@ inline constexpr Profile profiles[] = {
     {"auction-ms",        Operation::Bucket,    Stream::Imbalances, 1000000},
     {"shard-eight",       Operation::Shard,     Stream::Imbalances,  8},
     {"shard-seven",       Operation::Shard,     Stream::Imbalances,  7},
+    {"opening-only",      Operation::CrossType, Stream::Imbalances, 'O'},
     {"consumer-price",    Operation::Consumer,  Stream::Adds,        0},
     {"consumer-notional", Operation::Consumer,  Stream::Adds,        1},
     {"fanout-one",        Operation::Fanout,    Stream::Adds,        1},
