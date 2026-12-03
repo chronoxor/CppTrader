@@ -1,0 +1,10 @@
+// Generated from the same configuration accepted by the runtime executable.
+#pragma once
+namespace build {
+inline constexpr Config config{Consumer::@RUNTIME_DEOPT_RESEARCH_CONSUMER_ENUM@, @RUNTIME_DEOPT_RESEARCH_EXECUTIONS@, Streams::@RUNTIME_DEOPT_RESEARCH_STREAMS_ENUM@};
+inline constexpr char compiler[] = R"SP(@CMAKE_CXX_COMPILER_ID@ @CMAKE_CXX_COMPILER_VERSION@)SP";
+inline constexpr char flags[] = R"SP(@RUNTIME_DEOPT_RESEARCH_BUILD_FLAGS@)SP";
+inline constexpr char type[] = R"SP(@CMAKE_BUILD_TYPE@)SP";
+inline constexpr char revision[] = R"SP(@RUNTIME_DEOPT_RESEARCH_REVISION@)SP";
+inline constexpr char lto[] = "@RUNTIME_DEOPT_RESEARCH_ENABLE_LTO@";
+}

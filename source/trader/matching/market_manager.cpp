@@ -8,6 +8,10 @@
 
 #include "trader/matching/market_manager.h"
 
+#ifdef RUNTIME_DEOPT_RESEARCH_DIRECT_LEVEL_HANDLER
+#include "benchmark_handlers.h"
+#endif
+
 namespace CppTrader {
 namespace Matching {
 
@@ -1740,22 +1744,28 @@ void MarketManager::RecalculateTrailingStopPrice(OrderBook* order_book_ptr, Leve
 
 void MarketManager::UpdateLevel(const OrderBook& order_book, const LevelUpdate& update) const
 {
+#ifdef RUNTIME_DEOPT_RESEARCH_DIRECT_LEVEL_HANDLER
+    // The direct benchmark always constructs this final handler before replay.
+    auto& handler = static_cast<RuntimeDeoptResearchBenchmark::DirectLevelHandler&>(_market_handler);
+#else
+    auto& handler = _market_handler;
+#endif
     switch (update.Type)
     {
         case UpdateType::ADD:
-            _market_handler.onAddLevel(order_book, update.Update, update.Top);
+            handler.onAddLevel(order_book, update.Update, update.Top);
             break;
         case UpdateType::UPDATE:
-            _market_handler.onUpdateLevel(order_book, update.Update, update.Top);
+            handler.onUpdateLevel(order_book, update.Update, update.Top);
             break;
         case UpdateType::DELETE:
-            _market_handler.onDeleteLevel(order_book, update.Update, update.Top);
+            handler.onDeleteLevel(order_book, update.Update, update.Top);
             break;
         default:
             break;
     }
 
-    _market_handler.onUpdateOrderBook(order_book, update.Top);
+    handler.onUpdateOrderBook(order_book, update.Top);
 }
 
 } // namespace Matching
