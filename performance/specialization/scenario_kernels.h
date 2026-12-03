@@ -29,6 +29,7 @@ inline constexpr Profile profiles[] = {
     {"opening-only",      Operation::CrossType, Stream::Imbalances, 'O'},
     {"closing-only",      Operation::CrossType, Stream::Imbalances, 'C'},
     {"change-price",      Operation::Changes,   Stream::Imbalances,  1},
+    {"change-price-size", Operation::Changes,   Stream::Imbalances,  3},
     {"consumer-price",    Operation::Consumer,  Stream::Adds,        0},
     {"consumer-notional", Operation::Consumer,  Stream::Adds,        1},
     {"fanout-one",        Operation::Fanout,    Stream::Adds,        1},
