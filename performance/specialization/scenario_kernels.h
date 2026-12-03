@@ -5,6 +5,7 @@
 #include "scenarios/conversion.h"
 #include "scenarios/filters.h"
 #include "scenarios/routing.h"
+#include "scenarios/schema.h"
 
 namespace RuntimeDeoptResearchScenarios {
 
@@ -38,6 +39,7 @@ inline constexpr Profile profiles[] = {
     {"auction-watch-eight",Operation::Watch,       Stream::Imbalances,    8},
     {"mpid-one",           Operation::Participant, Stream::Participants,  1},
     {"mpid-eight",         Operation::Participant, Stream::Participants,  8},
+    {"schema-price-size",  Operation::Schema,      Stream::Adds,          8},
     {"cross-five-min",    Operation::CrossBar,  Stream::Crosses,     300000000000ULL},
 };
 
@@ -69,6 +71,11 @@ struct Plan
             sorted_mpids = settings.mpids;
             std::sort(sorted_mpids.begin(), sorted_mpids.begin() + settings.value);
         }
+        if (op == Operation::Schema)
+        {
+            value_field = fields.at(settings.value & 7);
+            quantity_field = fields.at(settings.value >> 3);
+        }
         if (op == Operation::Fanout)
             for (unsigned i = 0; i < routes.size(); ++i)
                 if ((settings.value >> i) & 1) routes[route_count++] = i;
@@ -82,6 +89,7 @@ struct Plan
     uint64_t (*read)(const Update&);
     std::vector<uint16_t> lookup;
     std::array<uint32_t, participants.size()> sorted_mpids{};
+    Accessor value_field{}, quantity_field{};
     std::array<unsigned, 3> routes{};
     size_t route_count = 0;
 };
