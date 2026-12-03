@@ -27,6 +27,7 @@ inline constexpr Profile profiles[] = {
     {"shard-seven",       Operation::Shard,     Stream::Imbalances,  7},
     {"consumer-price",    Operation::Consumer,  Stream::Adds,        0},
     {"consumer-notional", Operation::Consumer,  Stream::Adds,        1},
+    {"fanout-one",        Operation::Fanout,    Stream::Adds,        1},
     {"cross-five-min",    Operation::CrossBar,  Stream::Crosses,     300000000000ULL},
 };
 
@@ -53,6 +54,9 @@ struct Plan
             lookup.resize(65536);
             for (size_t i = 0; i < lookup.size(); ++i) lookup[i] = static_cast<uint16_t>(i % settings.value);
         }
+        if (op == Operation::Fanout)
+            for (unsigned i = 0; i < routes.size(); ++i)
+                if ((settings.value >> i) & 1) routes[route_count++] = i;
     }
 
     Settings settings;
@@ -62,6 +66,8 @@ struct Plan
     const Metric& metric;
     uint64_t (*read)(const Update&);
     std::vector<uint16_t> lookup;
+    std::array<unsigned, 3> routes{};
+    size_t route_count = 0;
 };
 
 template<Operation op, Mode mode, uint64_t fixed = 0>
