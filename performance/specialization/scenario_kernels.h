@@ -1,8 +1,7 @@
 #pragma once
 
-#include "scenarios/common.h"
+#include "scenarios/filters.h"
 
-#include <string_view>
 namespace RuntimeDeoptResearchScenarios {
 
 struct Profile
@@ -15,20 +14,29 @@ struct Profile
 
 inline constexpr Profile profiles[] = {
     {"add-raw",           Operation::Raw,       Stream::Adds,        0},
+    {"watch-one",         Operation::Watch,     Stream::Adds,        1},
 };
 
 struct Settings
 {
     uint64_t value{};
+    std::array<uint16_t, watchlist.size()> symbols{};
+    std::array<uint32_t, participants.size()> mpids{};
 };
 
 struct Plan
 {
-    Plan(const Settings& config, Operation) : settings(config)
+    Plan(const Settings& config, Operation op) : settings(config)
     {
+        if (op == Operation::Watch)
+        {
+            lookup.resize(65536);
+            for (size_t i = 0; i < settings.value; ++i) lookup[settings.symbols[i]] = 1;
+        }
     }
 
     Settings settings;
+    std::vector<uint16_t> lookup;
 };
 
 template<Operation op, Mode mode, uint64_t fixed = 0>

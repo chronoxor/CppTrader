@@ -3,7 +3,6 @@
 #include "scenario_kernels.h"
 #include "trader/providers/nasdaq/itch_handler.h"
 
-#include <array>
 #include <bit>
 #include <filesystem>
 #include <iostream>
@@ -14,13 +13,6 @@ using namespace CppTrader::ITCH;
 using namespace RuntimeDeoptResearchBenchmark;
 using namespace RuntimeDeoptResearchScenarios;
 namespace fs = std::filesystem;
-
-constexpr uint32_t ParticipantId(std::string_view name)
-{
-    uint32_t id = 0;
-    for (unsigned char c : name) id = (id << 8) | c;
-    return id;
-}
 
 bool Interested(Stream stream, uint8_t type)
 {
@@ -116,6 +108,20 @@ std::vector<Selection> LoadSelections(const std::string& path)
         Settings settings;
         settings.value = Number(number);
         if (seen[index] || settings.value != it->argument) throw std::runtime_error("Duplicate or mismatched static profile: " + name);
+        if (it->operation == Operation::Watch)
+            for (size_t i = 0; i < settings.value; ++i)
+            {
+                if (!(tokens >> number)) throw std::runtime_error("Missing watchlist symbol");
+                auto id = Number(number);
+                if (id != watchlist[i]) throw std::runtime_error("Watchlist differs from static profile");
+                settings.symbols[i] = static_cast<uint16_t>(id);
+            }
+        if (it->operation == Operation::Participant)
+            for (size_t i = 0; i < settings.value; ++i)
+            {
+                if (!(tokens >> number) || number != participants[i]) throw std::runtime_error("MPID list differs from static profile");
+                settings.mpids[i] = ParticipantId(number);
+            }
         if (tokens >> number) throw std::runtime_error("Unexpected profile field: " + number);
         seen[index] = true;
         selected.push_back({index, settings});
@@ -128,8 +134,12 @@ void List(bool filters_only)
 {
     for (const Profile& p : profiles)
     {
-        if (filters_only) continue;
+        if (filters_only && !CanFilterBeforeDecode(p.operation)) continue;
         std::cout << p.name << ' ' << p.argument;
+        if (p.operation == Operation::Watch)
+            for (size_t i = 0; i < p.argument; ++i) std::cout << ' ' << watchlist[i];
+        if (p.operation == Operation::Participant)
+            for (size_t i = 0; i < p.argument; ++i) std::cout << ' ' << participants[i];
         std::cout << '\n';
     }
 }
@@ -301,6 +311,26 @@ void Benchmark(Trial& t, std::string_view stage, const char* variant)
             };
             ns = Measure(count, span, step, t.scratch, samples, batches);
         }
+        else
+        {
+            if constexpr (CanFilterBeforeDecode(op))
+            {
+                auto publish = [&](const Update& u) { PublishAccepted<op>(u, t.scratch); };
+                Feed subscribed(publish);
+                const auto accept = [&](const uint8_t* bytes)
+                {
+                    // LoadInput validated the frame type and exact length before replay.
+                    uint32_t key;
+                    if constexpr (op == Operation::Watch) key = (static_cast<uint32_t>(bytes[1]) << 8) | bytes[2];
+                    else if constexpr (op == Operation::CrossType) key = bytes[48]; // I.CrossType
+                    else key = ParticipantId(std::string_view(reinterpret_cast<const char*>(bytes + 11), 4)); // L.MPID
+                    return Accept<op, mode, fixed>(key, t.plan);
+                };
+                const auto step = [&](size_t i) { WireFrame(t.data.input, i, t.profile.stream, subscribed, accept); };
+                ns = Measure(count, span, step, t.scratch, samples, batches);
+            }
+            else throw std::logic_error("No wire predicate for this workload");
+        }
         Verify(t.reference, t.scratch);
         if (span && samples.size() != (batches ? count / span : t.publishing)) throw std::runtime_error("Wrong number of publishing messages");
         return ns;
@@ -341,7 +371,7 @@ void RunProfile(Data& data, const Selection& selected, const Options& options, L
     Trial trial{data, options, p, plan, reference, scratch, logs, fingerprint, publishing};
     // Williams order: every position and every immediate predecessor once per four blocks.
     constexpr int sequence[] = {0, 1, 3, 2};
-    constexpr size_t stages = 2;
+    constexpr size_t stages = CanFilterBeforeDecode(p.operation) ? 3 : 2;
     constexpr std::array<std::string_view, 3> stage_names{"wire", "decoded", "pushed"};
     for (size_t stage_index = 0; stage_index < stages; ++stage_index)
     {
