@@ -18,6 +18,7 @@ inline constexpr Profile profiles[] = {
     {"watch-one",         Operation::Watch,     Stream::Adds,        1},
     {"watch-eight",       Operation::Watch,     Stream::Adds,        8},
     {"consumer-price",    Operation::Consumer,  Stream::Adds,        0},
+    {"consumer-notional", Operation::Consumer,  Stream::Adds,        1},
 };
 
 struct Settings
