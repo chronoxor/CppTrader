@@ -24,6 +24,7 @@ inline constexpr Profile profiles[] = {
     {"cross-round-lots",  Operation::Lots,      Stream::Crosses,   100},
     {"auction-ms",        Operation::Bucket,    Stream::Imbalances, 1000000},
     {"shard-eight",       Operation::Shard,     Stream::Imbalances,  8},
+    {"shard-seven",       Operation::Shard,     Stream::Imbalances,  7},
     {"consumer-price",    Operation::Consumer,  Stream::Adds,        0},
     {"consumer-notional", Operation::Consumer,  Stream::Adds,        1},
     {"cross-five-min",    Operation::CrossBar,  Stream::Crosses,     300000000000ULL},
