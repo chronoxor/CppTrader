@@ -24,6 +24,7 @@ inline constexpr Profile profiles[] = {
     {"auction-ms",        Operation::Bucket,    Stream::Imbalances, 1000000},
     {"consumer-price",    Operation::Consumer,  Stream::Adds,        0},
     {"consumer-notional", Operation::Consumer,  Stream::Adds,        1},
+    {"cross-five-min",    Operation::CrossBar,  Stream::Crosses,     300000000000ULL},
 };
 
 struct Settings
