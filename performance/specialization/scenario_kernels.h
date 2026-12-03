@@ -1,5 +1,6 @@
 #pragma once
 
+#include "scenarios/consumer.h"
 #include "scenarios/filters.h"
 
 namespace RuntimeDeoptResearchScenarios {
@@ -16,6 +17,7 @@ inline constexpr Profile profiles[] = {
     {"add-raw",           Operation::Raw,       Stream::Adds,        0},
     {"watch-one",         Operation::Watch,     Stream::Adds,        1},
     {"watch-eight",       Operation::Watch,     Stream::Adds,        8},
+    {"consumer-price",    Operation::Consumer,  Stream::Adds,        0},
 };
 
 struct Settings
@@ -27,7 +29,9 @@ struct Settings
 
 struct Plan
 {
-    Plan(const Settings& config, Operation op) : settings(config)
+    Plan(const Settings& config, Operation op) : settings(config),
+        metric(config.value == 0 ? static_cast<const Metric&>(price) : static_cast<const Metric&>(notional)),
+        read(config.value == 0 ? Price::Value : Notional::Value)
     {
         if (op == Operation::Watch)
         {
@@ -37,6 +41,10 @@ struct Plan
     }
 
     Settings settings;
+    Price price;
+    Notional notional;
+    const Metric& metric;
+    uint64_t (*read)(const Update&);
     std::vector<uint16_t> lookup;
 };
 
