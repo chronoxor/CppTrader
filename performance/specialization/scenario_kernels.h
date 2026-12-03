@@ -1,6 +1,7 @@
 #pragma once
 
 #include "scenarios/consumer.h"
+#include "scenarios/conversion.h"
 #include "scenarios/filters.h"
 
 namespace RuntimeDeoptResearchScenarios {
@@ -17,6 +18,7 @@ inline constexpr Profile profiles[] = {
     {"add-raw",           Operation::Raw,       Stream::Adds,        0},
     {"watch-one",         Operation::Watch,     Stream::Adds,        1},
     {"watch-eight",       Operation::Watch,     Stream::Adds,        8},
+    {"price-native",      Operation::Price,     Stream::Adds,        1},
     {"consumer-price",    Operation::Consumer,  Stream::Adds,        0},
     {"consumer-notional", Operation::Consumer,  Stream::Adds,        1},
 };
@@ -30,7 +32,7 @@ struct Settings
 
 struct Plan
 {
-    Plan(const Settings& config, Operation op) : settings(config),
+    Plan(const Settings& config, Operation op) : settings(config), divider(std::max<uint64_t>(1, config.value)),
         metric(config.value == 0 ? static_cast<const Metric&>(price) : static_cast<const Metric&>(notional)),
         read(config.value == 0 ? Price::Value : Notional::Value)
     {
@@ -42,6 +44,7 @@ struct Plan
     }
 
     Settings settings;
+    Divider divider;
     Price price;
     Notional notional;
     const Metric& metric;

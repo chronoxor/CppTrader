@@ -3,7 +3,6 @@
 #include "scenario_kernels.h"
 #include "trader/providers/nasdaq/itch_handler.h"
 
-#include <bit>
 #include <filesystem>
 #include <iostream>
 #include <numeric>
