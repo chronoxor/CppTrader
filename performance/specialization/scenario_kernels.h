@@ -36,6 +36,7 @@ inline constexpr Profile profiles[] = {
     {"fanout-three",      Operation::Fanout,    Stream::Adds,        7},
     {"auction-watch-one",  Operation::Watch,       Stream::Imbalances,    1},
     {"auction-watch-eight",Operation::Watch,       Stream::Imbalances,    8},
+    {"mpid-one",           Operation::Participant, Stream::Participants,  1},
     {"cross-five-min",    Operation::CrossBar,  Stream::Crosses,     300000000000ULL},
 };
 
@@ -62,6 +63,11 @@ struct Plan
             lookup.resize(65536);
             for (size_t i = 0; i < lookup.size(); ++i) lookup[i] = static_cast<uint16_t>(i % settings.value);
         }
+        if (op == Operation::Participant)
+        {
+            sorted_mpids = settings.mpids;
+            std::sort(sorted_mpids.begin(), sorted_mpids.begin() + settings.value);
+        }
         if (op == Operation::Fanout)
             for (unsigned i = 0; i < routes.size(); ++i)
                 if ((settings.value >> i) & 1) routes[route_count++] = i;
@@ -74,6 +80,7 @@ struct Plan
     const Metric& metric;
     uint64_t (*read)(const Update&);
     std::vector<uint16_t> lookup;
+    std::array<uint32_t, participants.size()> sorted_mpids{};
     std::array<unsigned, 3> routes{};
     size_t route_count = 0;
 };
