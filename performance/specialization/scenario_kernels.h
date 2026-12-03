@@ -3,6 +3,7 @@
 #include "scenarios/consumer.h"
 #include "scenarios/conversion.h"
 #include "scenarios/filters.h"
+#include "scenarios/routing.h"
 
 namespace RuntimeDeoptResearchScenarios {
 
@@ -22,6 +23,7 @@ inline constexpr Profile profiles[] = {
     {"price-cents",       Operation::Price,     Stream::Adds,      100},
     {"cross-round-lots",  Operation::Lots,      Stream::Crosses,   100},
     {"auction-ms",        Operation::Bucket,    Stream::Imbalances, 1000000},
+    {"shard-eight",       Operation::Shard,     Stream::Imbalances,  8},
     {"consumer-price",    Operation::Consumer,  Stream::Adds,        0},
     {"consumer-notional", Operation::Consumer,  Stream::Adds,        1},
     {"cross-five-min",    Operation::CrossBar,  Stream::Crosses,     300000000000ULL},
@@ -44,6 +46,11 @@ struct Plan
         {
             lookup.resize(65536);
             for (size_t i = 0; i < settings.value; ++i) lookup[settings.symbols[i]] = 1;
+        }
+        if (op == Operation::Shard)
+        {
+            lookup.resize(65536);
+            for (size_t i = 0; i < lookup.size(); ++i) lookup[i] = static_cast<uint16_t>(i % settings.value);
         }
     }
 
