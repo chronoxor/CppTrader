@@ -40,6 +40,7 @@ inline constexpr Profile profiles[] = {
     {"mpid-one",           Operation::Participant, Stream::Participants,  1},
     {"mpid-eight",         Operation::Participant, Stream::Participants,  8},
     {"schema-price-size",  Operation::Schema,      Stream::Adds,          8},
+    {"schema-notional-lots", Operation::Schema,    Stream::Adds,         42},
     {"cross-five-min",    Operation::CrossBar,  Stream::Crosses,     300000000000ULL},
 };
 
