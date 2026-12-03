@@ -15,6 +15,7 @@ struct Profile
 inline constexpr Profile profiles[] = {
     {"add-raw",           Operation::Raw,       Stream::Adds,        0},
     {"watch-one",         Operation::Watch,     Stream::Adds,        1},
+    {"watch-eight",       Operation::Watch,     Stream::Adds,        8},
 };
 
 struct Settings
